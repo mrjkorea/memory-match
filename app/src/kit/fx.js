@@ -21,6 +21,7 @@ export function createFx(stage) {
     }
   }
   function confetti(x, y, n = 60) { burst(x, y, { n, color: ["#ff5e7e", "#ffd23f", "#3ec7ff", "#7cff6b", "#c58bff"], speed: 520, size: 7, life: 1.8, grav: 520, shape: "rect", spread: Math.PI * 0.9 }); }
+  function stars(x, y, n = 16, color = ["#ffd23f", "#fff59d", "#3ddc84", "#ff7eb6"]) { burst(x, y, { n, color, speed: 290, size: 9, life: 0.85, grav: 240, shape: "star", spread: Math.PI * 2 }); }
   function float(x, y, text, { color = "#fff", size = 30, life = 1.1 } = {}) { texts.push({ x, y, text, color, size, life, max: life }); }
   function doShake(amp = 10) { shake.amp = Math.max(shake.amp, amp); }
   function doFlash(color = "#fff", a = 0.5) { flash = { a, color }; }
@@ -38,6 +39,12 @@ export function createFx(stage) {
     for (const p of parts) {
       const a = Math.min(1, p.life / p.max * 1.6); g.globalAlpha = a; g.fillStyle = p.color;
       if (p.shape === "rect") { g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2); g.restore(); }
+      else if (p.shape === "star") {
+        const r = p.size * (0.45 + 0.55 * a);
+        g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.beginPath();
+        for (let k = 0; k < 10; k++) { const ang = (k * Math.PI) / 5 - Math.PI / 2, rad = k % 2 ? r * 0.45 : r; g[k ? "lineTo" : "moveTo"](Math.cos(ang) * rad, Math.sin(ang) * rad); }
+        g.closePath(); g.fill(); g.restore();
+      }
       else { g.beginPath(); g.arc(p.x, p.y, p.size * (0.4 + 0.6 * a), 0, Math.PI * 2); g.fill(); }
     }
     g.globalAlpha = 1;
@@ -51,5 +58,5 @@ export function createFx(stage) {
     g.globalAlpha = 1;
   }
   function drawFlash(g, w, h) { if (flash.a > 0) { g.globalAlpha = flash.a; g.fillStyle = flash.color; g.fillRect(0, 0, w, h); g.globalAlpha = 1; } }
-  return { burst, confetti, float, shake: doShake, flash: doFlash, update, applyShake, draw, drawFlash, count: () => parts.length };
+  return { burst, confetti, stars, float, shake: doShake, flash: doFlash, update, applyShake, draw, drawFlash, count: () => parts.length };
 }
